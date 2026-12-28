@@ -3,7 +3,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`
 function enLigne(s) {
   const g = []; s = s.replace(/`([^`\n]+)`/g, (_, c) => { g.push(`<code>${esc(c)}</code>`); return `\u0001${g.length - 1}\u0002`; });
   s = s.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, t, u) => { g.push(`<a href="#" data-lien="${esc(u)}" title="${esc(u)}">${esc(t)}</a>`); return `\u0001${g.length - 1}\u0002`; });
-  s = esc(s).replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,;:!?]|$)/g, '$1<em>$2</em>');
+  s = s.replace(/\[([^\]\n]+)\]\(([^()\n]+)\)/g, (_, t, u) => { g.push(`<span class="fichier" title="${esc(u)}">${esc(t)}</span>`); return `\u0001${g.length - 1}\u0002`; }); // lien vers un fichier : son nom suffit
+  s = esc(s).replace(/\*\*(?=\S)(.+?)\*\*(?!\*)/g, '<b>$1</b>').replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,;:!?<]|$)/g, '$1<em>$2</em>');
   return s.replace(/\u0001(\d+)\u0002/g, (_, i) => g[i] ?? '');
 }
 function enForme(t) {
