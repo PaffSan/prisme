@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://paffsan.github.io/prisme/sitemap.xml
+Sitemap: https://monprisme.fr/sitemap.xml
