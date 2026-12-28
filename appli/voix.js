@@ -21,8 +21,8 @@ function finirDictee(envoi) { // carré rouge : le texte reste dans la barre ; f
   if (A?.etat === 'ouvre') return lacher(); if (A?.etat !== 'ecoute') return; const a = A; a.envoi = envoi; passer('ecrit'); a.garde = setTimeout(() => { if (A === a) poser(a.bouts.join(' '), 'L’écriture s’est bloquée. J’ai gardé ce qui était déjà écrit.'); }, 90000); faire('voixOrdre', 'fini').catch(() => { if (A === a) lacher(); });
 }
 function poser(texte, souci) {
-  const a = A, k = a.cle; clearTimeout(a.garde); A = null; prisme.faire('voixFermer', !!souci); const t0 = $('.comp textarea'), avant = (t0?.value || S.brouillon[k] || '').trimEnd(), v = [avant, texte.trim()].filter(Boolean).join(' '); S.brouillon[k] = v; if (t0) t0.value = v; rendre(); if (souci) toast(souci);
-  const t = $('.comp textarea'); if (!t) return; t.focus(); t.setSelectionRange(v.length, v.length); if (a.envoi && texte.trim() && !souci) envoyer().catch(() => { });
+  const a = A, k = a.cle; clearTimeout(a.garde); A = null; prisme.faire('voixFermer', !!souci); const t0 = $('.comp textarea'), avant = (t0?.value || S.brouillon[k] || '').trimEnd(), v = [avant, texte.trim()].filter(Boolean).join(/https?:\/\/|\n/.test(avant) ? '\n' : ' '); S.brouillon[k] = v; if (t0) t0.value = v; rendre(); if (souci) toast(souci);
+  const t = $('.comp textarea'); if (!t) return; t.focus(); t.setSelectionRange(v.length, v.length); if (a.envoi && v && !souci) envoyer().catch(() => { });
 }
 prisme.ecouter((t, d) => {
   if (t !== 'voix') return; const [q, v] = [d.t, d.d];
@@ -30,7 +30,7 @@ prisme.ecouter((t, d) => {
   if (q === 'etat') { S.voix = v; if (S.vue === 'set' && S.sec === 'voix') rendre(); } if (!A) return;
   if (q === 'pret' && A.etat === 'ouvre') { A.micro = v; A.depuis = Date.now(); passer('ecoute'); }
   if (q === 'niveau' && A.etat === 'ecoute') { A.niv.push(v); $('.pipo.perche')?.style.setProperty('--n', v.toFixed(2)); if (A.niv.length > 600) A.niv.splice(0, 200); A.dernier = performance.now(); A.fort = Math.max(A.fort, v); if (A.note && A.fort >= .015) passer('ecoute'); else if (!A.note && A.fort < .015 && Date.now() - A.depuis > 6000) passer('ecoute', `Je n’entends rien sur « ${A.micro} ». Change de micro dans Réglages, Dictée.`); }
-  if (q === 'bout') A.bouts.push(v); if (q === 'texte') poser(v); if (q === 'rien') lacher('Je n’ai rien entendu. Rapproche-toi du micro et réessaie.'); if (q === 'erreur') A.bouts.length ? poser(A.bouts.join(' '), v) : lacher(v, true);
+  if (q === 'bout') A.bouts.push(v); if (q === 'texte') poser(v); if (q === 'rien' && A.envoi && $('.comp textarea')?.value.trim()) poser(''); else if (q === 'rien') lacher('Je n’ai rien entendu. Rapproche-toi du micro et réessaie.'); if (q === 'erreur') A.bouts.length ? poser(A.bouts.join(' '), v) : lacher(v, true);
 });
 const micros = () => navigator.mediaDevices.enumerateDevices().then(l => { S.micros = l.filter(d => d.kind === 'audioinput' && !['default', 'communications'].includes(d.deviceId)).map(d => d.label).filter(Boolean); if (S.vue === 'set' && S.sec === 'voix') rendre(); }).catch(() => { S.micros = []; });
 navigator.mediaDevices.ondevicechange = () => { S.micros = null; if (S.vue === 'set' && S.sec === 'voix') rendre(); };
